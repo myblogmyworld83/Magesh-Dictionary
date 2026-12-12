@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f4c81"/>
+  <path d="M128 112h224a32 32 0 0 1 32 32v240a16 16 0 0 1-16 16H144a32 32 0 0 0-32 32V144a32 32 0 0 1 16-32z" fill="#ffffff"/>
+  <path d="M144 352h240v48H144a32 32 0 0 1 0-64z" fill="#e0f2fe"/>
+  <text x="256" y="255" text-anchor="middle" font-family="Georgia, serif" font-size="136" font-weight="bold" fill="#0f4c81">M</text>
+</svg>
