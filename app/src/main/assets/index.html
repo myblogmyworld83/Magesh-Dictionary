@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magesh Dictionary — Offline Science &amp; English Dictionary</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f4c81">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #0f4c81;
+    --zoology: #9a3412;
+    --zoology-bg: #ffedd5;
+    --botany: #166534;
+    --botany-bg: #dcfce7;
+    --biology: #1e40af;
+    --biology-bg: #dbeafe;
+    --science: #6b21a8;
+    --science-bg: #f3e8ff;
+    --english: #334155;
+    --english-bg: #e2e8f0;
+    --gold: #d97706;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent: #38bdf8;
+    --zoology: #fdba74;
+    --zoology-bg: #431407;
+    --botany: #86efac;
+    --botany-bg: #052e16;
+    --biology: #93c5fd;
+    --biology-bg: #172554;
+    --science: #d8b4fe;
+    --science-bg: #3b0764;
+    --english: #cbd5e1;
+    --english-bg: #1e293b;
+    --gold: #fbbf24;
+    --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 14px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .brand-badge { color: #0b1120; }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: var(--border); }
+  .icon-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  [data-theme="dark"] .icon-btn.primary { color: #0b1120; }
+  .search-bar-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 6px 14px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-input-box { flex: 1; position: relative; display: flex; align-items: center; }
+  .search-input-box svg { position: absolute; left: 11px; color: var(--muted); pointer-events: none; }
+  #searchInput {
+    width: 100%;
+    padding: 9px 34px 9px 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    outline: none;
+    font-size: 0.95rem;
+  }
+  #searchInput:focus { border-color: var(--accent); background: var(--surface); }
+  .clear-btn {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    display: none;
+  }
+  .count-pill { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .filter-drawer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 14px 12px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .filter-drawer.open { display: flex; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cat-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cat-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  [data-theme="dark"] .cat-pill.active { color: #0b1120; }
+  .az-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+  .az-btn {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .az-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  [data-theme="dark"] .az-btn.active { color: #0b1120; }
+  .main-container { max-width: 960px; margin: 0 auto; padding: 14px; }
+  .dict-grid { display: flex; flex-direction: column; gap: 12px; }
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .entry-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .word-title-wrap { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .headword { font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+  .ipa { font-size: 0.9rem; color: var(--muted); font-family: "Lucida Sans Unicode", "Segoe UI", sans-serif; }
+  .pos-tag { font-size: 0.78rem; font-style: italic; color: var(--muted); }
+  .entry-actions { display: flex; align-items: center; gap: 6px; }
+  .cat-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .cat-Zoology { background: var(--zoology-bg); color: var(--zoology); }
+  .cat-Botany { background: var(--botany-bg); color: var(--botany); }
+  .cat-Biology { background: var(--biology-bg); color: var(--biology); }
+  .cat-General { background: var(--science-bg); color: var(--science); }
+  .cat-English { background: var(--english-bg); color: var(--english); }
+  .mini-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .mini-btn:hover { color: var(--text); border-color: var(--accent); }
+  .mini-btn.fav-active { color: var(--gold); border-color: var(--gold); }
+  .entry-def { margin-top: 10px; font-size: 0.97rem; color: var(--text); }
+  .entry-meta {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .entry-meta strong { color: var(--text); font-weight: 600; }
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+  }
+  .load-more-wrap { display: flex; justify-content: center; margin-top: 16px; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-head h2 { font-size: 1.15rem; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .form-group label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    outline: none;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--accent); }
+  .quiz-option {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); }
+  .quiz-option.correct { background: var(--botany-bg); color: var(--botany); border-color: var(--botany); font-weight: 600; }
+  .quiz-option.wrong { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 80;
+    display: none;
+  }
+  .toast.show { display: block; }
+  .divider-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  @media (max-width: 540px) {
+    .headword { font-size: 1.2rem; }
+    .icon-btn span.hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="top-row">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>Magesh Dictionary</span>
+      <span class="brand-badge" id="statusBadge">OFFLINE</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="quizOpenBtn" title="Practice Quiz">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button type="button" class="icon-btn" id="manageOpenBtn" title="Add Word or Import/Export JSON">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="hide-sm">Add / Import</span>
+      </button>
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="search-bar-wrap">
+    <div class="search-input-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search 207,000+ words, science terms, or definitions..." autocomplete="off">
+      <button type="button" class="clear-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
+    </div>
+    <span class="count-pill" id="resultCount">0 words</span>
+    <button type="button" class="icon-btn" id="filterToggleBtn" aria-expanded="false">Filters ▾</button>
+  </div>
+
+  <div class="filter-drawer" id="filterDrawer">
+    <div class="pill-row" id="categoryPills">
+      <button type="button" class="cat-pill active" data-cat="All">All</button>
+      <button type="button" class="cat-pill" data-cat="Zoology">Zoology</button>
+      <button type="button" class="cat-pill" data-cat="Botany">Botany</button>
+      <button type="button" class="cat-pill" data-cat="Biology">Biology</button>
+      <button type="button" class="cat-pill" data-cat="General Science">General Science</button>
+      <button type="button" class="cat-pill" data-cat="General English">General English</button>
+      <button type="button" class="cat-pill" id="favFilterBtn" data-fav="false">★ Favorites</button>
+    </div>
+    <div class="az-strip" id="azStrip"></div>
+  </div>
+</header>
+
+<main class="main-container">
+  <div class="dict-grid" id="dictList"></div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+    <button type="button" class="icon-btn primary" id="loadMoreBtn">Load 50 More</button>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="manageTitle">Add Word or Import Dictionary</h2>
+      <button type="button" class="mini-btn" id="closeManageBtn" aria-label="Close">✕</button>
+    </div>
+    <form id="addWordForm">
+      <div class="form-group">
+        <label for="newWord">Headword *</label>
+        <input type="text" id="newWord" required placeholder="e.g., osmosis">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label for="newIpa">IPA / Pronunciation</label>
+          <input type="text" id="newIpa" placeholder="/ɒzˈməʊ.sɪs/">
+        </div>
+        <div class="form-group">
+          <label for="newPos">Part of Speech</label>
+          <select id="newPos">
+            <option value="noun">noun</option>
+            <option value="verb">verb</option>
+            <option value="adjective">adjective</option>
+            <option value="adverb">adverb</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="newCat">Subject Category</label>
+        <select id="newCat">
+          <option value="Zoology">Zoology</option>
+          <option value="Botany">Botany</option>
+          <option value="Biology">Biology</option>
+          <option value="General Science">General Science</option>
+          <option value="General English">General English</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="newDef">Definition *</label>
+        <textarea id="newDef" rows="2" required placeholder="Clear definition..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="newEtym">Etymology / Word Origin (optional)</label>
+        <input type="text" id="newEtym" placeholder="e.g., Greek ōsmos ('push')">
+      </div>
+      <div class="form-group">
+        <label for="newEx">Example Sentence (optional)</label>
+        <input type="text" id="newEx" placeholder="Sentence showing usage...">
+      </div>
+      <button type="submit" class="icon-btn primary" style="width:100%; justify-content:center;">Save Word Offline</button>
+    </form>
+
+    <div class="divider-row">
+      <label class="icon-btn" style="cursor:pointer;">
+        Import JSON Wordlist
+        <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+      </label>
+      <button type="button" class="icon-btn" id="exportJsonBtn">Export Dictionary JSON</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="quizTitle">Vocabulary Quiz</h2>
+      <button type="button" class="mini-btn" id="closeQuizBtn" aria-label="Close">✕</button>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE_ENTRIES = [{"w": "abdomen", "p": "noun", "c": "Zoology", "d": "The posterior part of the body of an arthropod, or the belly region of a vertebrate containing the digestive and reproductive organs.", "i": "/ˈæb.də.mən/", "o": "Latin abdōmen ('belly, paunch').", "e": "In insects, the abdomen houses the spiracles used for gas exchange."}, {"w": "acoelomate", "p": "noun / adj", "c": "Zoology", "d": "An invertebrate animal lacking a fluid-filled body cavity (coelom) between the body wall and the digestive tract, such as a flatworm.", "i": "/eɪˈsiː.lə.meɪt/", "o": "Greek a- ('without') + koilōma ('cavity').", "e": "Platyhelminthes are classic examples of acoelomate triploblastic animals."}, {"w": "aestivation", "p": "noun", "c": "Zoology", "d": "A state of prolonged torpor or dormancy in animals during hot, dry summer periods to conserve water and energy.", "i": "/ˌiː.stɪˈveɪ.ʃən/", "o": "Latin aestīvus ('relating to summer').", "e": "Certain lungfish and desert snails undergo aestivation until the monsoon rains arrive."}, {"w": "alveolus", "p": "noun", "c": "Zoology", "d": "A tiny, thin-walled, cup-shaped air sac in the mammalian lung where oxygen and carbon dioxide are exchanged with the blood.", "i": "/ælˈviː.ə.ləs/", "o": "Latin alveolus ('small cavity or hollow').", "e": "Millions of alveoli provide an enormous surface area for pulmonary gas exchange."}, {"w": "amphibian", "p": "noun", "c": "Zoology", "d": "A cold-blooded vertebrate of the class Amphibia that typically undergoes metamorphosis from an aquatic gill-breathing larva to a terrestrial lung-breathing adult.", "i": "/æmˈfɪb.i.ən/", "o": "Greek amphi- ('both') + bios ('life').", "e": "Frogs and salamanders are amphibians capable of cutaneous respiration."}, {"w": "annelid", "p": "noun", "c": "Zoology", "d": "A segmented worm of the phylum Annelida, characterized by metameric segmentation, a true coelom, and a closed circulatory system.", "i": "/ˈæn.ə.lɪd/", "o": "Latin annellus ('little ring').", "e": "Earthworms and leeches are familiar annelids found in moist habitats."}, {"w": "arthropod", "p": "noun", "c": "Zoology", "d": "An invertebrate animal of the phylum Arthropoda possessing jointed appendages, a segmented body, and a chitinous exoskeleton.", "i": "/ˈɑː.θrə.pɒd/", "o": "Greek arthron ('joint') + pous, pod- ('foot').", "e": "Insects, arachnids, and crustaceans make arthropods the largest animal phylum."}, {"w": "bilateral symmetry", "p": "noun", "c": "Zoology", "d": "A body plan in which an organism can be divided into two mirror-image halves along only one longitudinal sagittal plane.", "i": "/baɪˈlæt.ər.əl ˈsɪm.ə.tri/", "o": "Latin bi- ('two') + latus ('side').", "e": "Bilateral symmetry is closely associated with cephalization and active directional movement."}, {"w": "blastocyst", "p": "noun", "c": "Zoology", "d": "A mammalian embryonic stage consisting of an outer trophoblast layer, an inner cell mass, and a fluid-filled blastocoel ready for uterine implantation.", "i": "/ˈblæs.tə.sɪst/", "o": "Greek blastos ('germ, sprout') + kystis ('bladder, sac').", "e": "The human embryo reaches the blastocyst stage about five days after fertilization."}, {"w": "blastula", "p": "noun", "c": "Zoology", "d": "An early stage of animal embryonic development formed by cleavage of a fertilized egg, consisting of a hollow sphere of cells surrounding a central cavity.", "i": "/ˈblæs.tʃʊ.lə/", "o": "Greek blastos ('sprout') + Latin diminutive -ula.", "e": "Following cleavage, the blastula undergoes gastrulation to form germ layers."}, {"w": "camouflage", "p": "noun", "c": "Zoology", "d": "The natural coloration, pattern, or body shape that enables an animal to blend into its surroundings and avoid detection by predators or prey.", "i": "/ˈkæm.ə.flɑːʒ/", "o": "French camoufler ('to disguise').", "e": "The leaf-tailed gecko uses cryptic camouflage to resemble dead foliage."}, {"w": "cephalization", "p": "noun", "c": "Zoology", "d": "The evolutionary trend in animals toward concentrating nervous tissue and sensory organs at the anterior (head) end of the body.", "i": "/ˌsef.ə.laɪˈzeɪ.ʃən/", "o": "Greek kephalē ('head').", "e": "Cephalization allows predatory animals to process sensory cues rapidly as they move forward."}, {"w": "chitin", "p": "noun", "c": "Zoology", "d": "A tough, flexible nitrogenous polysaccharide that forms the primary structural component of arthropod exoskeletons and fungal cell walls.", "i": "/ˈkaɪ.tɪn/", "o": "Greek khitōn ('tunic, covering').", "e": "Insects must periodically molt their rigid chitin cuticle in order to grow."}, {"w": "chordate", "p": "noun", "c": "Zoology", "d": "An animal of the phylum Chordata possessing, at some stage of development, a notochord, dorsal hollow nerve cord, pharyngeal slits, and a post-anal tail.", "i": "/ˈkɔː.deɪt/", "o": "Latin chorda ('cord, string').", "e": "All vertebrates, tunicates, and lancelets are classified as chordates."}, {"w": "cnidocyte", "p": "noun", "c": "Zoology", "d": "A specialized stinging cell found in cnidarians (such as jellyfish and sea anemones) containing an explosive organelle called a nematocyst.", "i": "/ˈnaɪ.də.saɪt/", "o": "Greek knidē ('nettle') + kytos ('cell').", "e": "Cnidocytes discharge barbed threads to paralyze prey upon mechanical contact."}, {"w": "coelom", "p": "noun", "c": "Zoology", "d": "The principal fluid-filled body cavity in most triploblastic animals, completely lined by mesodermal epithelium.", "i": "/ˈsiː.ləm/", "o": "Greek koilōma ('cavity').", "e": "The coelom cushions internal organs and acts as a hydrostatic skeleton in earthworms."}, {"w": "commensalism", "p": "noun", "c": "Zoology", "d": "A symbiotic relationship between two species in which one organism benefits while the other is neither helped nor harmed.", "i": "/kəˈmen.səl.ɪ.zəm/", "o": "Latin com- ('together') + mensa ('table').", "e": "Barnacles attaching to a whale's skin exhibit commensalism."}, {"w": "diapause", "p": "noun", "c": "Zoology", "d": "A genetically programmed period of suspended development or metabolic arrest in insects and some other invertebrates during unfavorable seasons.", "i": "/ˈdaɪ.ə.pɔːz/", "o": "Greek diapausis ('pause, cessation').", "e": "Silkworm eggs enter diapause over winter before hatching in spring."}, {"w": "diploblastic", "p": "adjective", "c": "Zoology", "d": "Having a body wall derived from only two embryonic germ layers: the ectoderm and the endoderm.", "i": "/ˌdɪp.ləʊˈblæs.tɪk/", "o": "Greek diploos ('double') + blastos ('germ').", "e": "Cnidarians such as Hydra are diploblastic organisms."}, {"w": "echolocation", "p": "noun", "c": "Zoology", "d": "The biological sonar used by bats, dolphins, and certain birds to locate objects by emitting high-frequency sound waves and interpreting their echoes.", "i": "/ˌek.əʊ.ləʊˈkeɪ.ʃən/", "o": "Echo + location.", "e": "Insectivorous bats rely on echolocation to navigate and hunt in complete darkness."}, {"w": "ectotherm", "p": "noun", "c": "Zoology", "d": "An animal whose internal body temperature varies with and depends primarily on external environmental heat sources.", "i": "/ˈek.tə.θɜːm/", "o": "Greek ektos ('outside') + thermē ('heat').", "e": "Lizards bask on sunlit rocks because they are ectotherms."}, {"w": "endotherm", "p": "noun", "c": "Zoology", "d": "An animal that generates heat internally through metabolic processes to maintain a relatively constant body temperature.", "i": "/ˈen.də.θɜːm/", "o": "Greek endon ('within') + thermē ('heat').", "e": "Birds and mammals are endotherms capable of thriving in frigid climates."}, {"w": "erythrocyte", "p": "noun", "c": "Zoology", "d": "A red blood cell containing hemoglobin that transports oxygen from respiratory organs to body tissues.", "i": "/ɪˈrɪθ.rə.saɪt/", "o": "Greek erythros ('red') + kytos ('cell').", "e": "Mature mammalian erythrocytes are biconcave and lack a nucleus."}, {"w": "exoskeleton", "p": "noun", "c": "Zoology", "d": "A rigid external covering that supports and protects the body of many invertebrates, especially arthropods.", "i": "/ˌek.səʊˈskel.ɪ.tən/", "o": "Greek exō ('outer') + skeleton.", "e": "The crab's calcified exoskeleton shields its soft tissues from predators."}, {"w": "gastrulation", "p": "noun", "c": "Zoology", "d": "The morphogenetic process in early animal embryology during which the single-layered blastula reorganizes into a multi-layered gastrula with distinct germ layers.", "i": "/ˌɡæs.trʊˈleɪ.ʃən/", "o": "Greek gastēr ('stomach, belly').", "e": "Gastrulation establishes the ectoderm, mesoderm, and endoderm."}, {"w": "hemoglobin", "p": "noun", "c": "Zoology", "d": "An iron-containing respiratory protein in vertebrate red blood cells that binds reversibly to oxygen for transport.", "i": "/ˌhiː.məˈɡləʊ.bɪn/", "o": "Greek haima ('blood') + Latin globus ('sphere').", "e": "Each hemoglobin molecule can carry up to four oxygen molecules."}, {"w": "hermaphrodite", "p": "noun", "c": "Zoology", "d": "An organism possessing both male and female reproductive organs within a single individual.", "i": "/hɜːˈmæf.rə.daɪt/", "o": "Greek Hermaphroditos (mythological figure).", "e": "Earthworms are simultaneous hermaphrodites that exchange sperm during mating."}, {"w": "hibernation", "p": "noun", "c": "Zoology", "d": "A state of seasonal dormancy in endotherms characterized by sharply reduced metabolic rate, heart rate, and body temperature during winter.", "i": "/ˌhaɪ.bəˈneɪ.ʃən/", "o": "Latin hībernāre ('to pass the winter').", "e": "Ground squirrels enter deep hibernation to survive food scarcity in winter."}, {"w": "homeostasis", "p": "noun", "c": "Zoology", "d": "The maintenance of a stable internal physiological environment (such as temperature, pH, and osmotic balance) despite external fluctuations.", "i": "/ˌhəʊ.mi.əʊˈsteɪ.sɪs/", "o": "Greek homoios ('similar') + stasis ('standing').", "e": "The hypothalamus regulates body temperature to preserve homeostasis."}, {"w": "metamorphosis", "p": "noun", "c": "Zoology", "d": "A profound post-embryonic transformation in form and physiology as an animal develops from larva to adult.", "i": "/ˌmet.əˈmɔː.fə.sɪs/", "o": "Greek meta- ('change') + morphē ('form').", "e": "Butterflies undergo complete metamorphosis through egg, larva, pupa, and adult stages."}, {"w": "mimicry", "p": "noun", "c": "Zoology", "d": "The evolved resemblance of one organism (the mimic) to another species or object (the model) that confers a survival advantage.", "i": "/ˈmɪm.ɪ.kri/", "o": "Greek mimikos ('imitative').", "e": "The harmless viceroy butterfly displays mimicry by resembling the toxic monarch."}, {"w": "mutualism", "p": "noun", "c": "Zoology", "d": "A close ecological interaction between two different species in which both partners derive a net benefit.", "i": "/ˈmjuː.tʃu.ə.lɪ.zəm/", "o": "Latin mūtuus ('reciprocal').", "e": "Clownfish and sea anemones live in mutualism, offering protection and nutrients to each other."}, {"w": "nephron", "p": "noun", "c": "Zoology", "d": "The microscopic structural and functional filtration unit of the vertebrate kidney that produces urine and regulates blood composition.", "i": "/ˈnef.rɒn/", "o": "Greek nephros ('kidney').", "e": "Each human kidney contains roughly one million nephrons."}, {"w": "neuron", "p": "noun", "c": "Zoology", "d": "An electrically excitable nerve cell specialized to receive, integrate, and transmit electrochemical impulses across the nervous system.", "i": "/ˈnjʊə.rɒn/", "o": "Greek neuron ('nerve, sinew').", "e": "Motor neurons carry action potentials from the spinal cord to skeletal muscles."}, {"w": "notochord", "p": "noun", "c": "Zoology", "d": "A flexible, rod-like mesodermal structure running along the dorsal midline of chordate embryos, replaced by the vertebral column in most vertebrates.", "i": "/ˈnəʊ.tə.kɔːd/", "o": "Greek nōtos ('back') + chordē ('cord').", "e": "The notochord induces the overlying ectoderm to form the neural tube."}, {"w": "osmoregulation", "p": "noun", "c": "Zoology", "d": "The physiological regulation of water and solute concentrations in an organism's body fluids to maintain osmotic balance.", "i": "/ˌɒz.məʊ.reɡ.jʊˈleɪ.ʃən/", "o": "Osmosis + regulation.", "e": "Freshwater fish perform osmoregulation by excreting large volumes of dilute urine."}, {"w": "oviparous", "p": "adjective", "c": "Zoology", "d": "Producing young by means of eggs that are laid and hatched outside the maternal body.", "i": "/əʊˈvɪp.ər.əs/", "o": "Latin ōvum ('egg') + parere ('to bring forth').", "e": "All birds, most reptiles, and monotremes such as the platypus are oviparous."}, {"w": "parasitism", "p": "noun", "c": "Zoology", "d": "A non-mutual symbiotic relationship in which a parasite lives on or inside a host organism and obtains nutrients at the host's expense.", "i": "/ˈpær.ə.saɪ.tɪ.zəm/", "o": "Greek parasitos ('eating at another's table').", "e": "Malaria is caused by Plasmodium protozoa engaging in intracellular parasitism."}, {"w": "parthenogenesis", "p": "noun", "c": "Zoology", "d": "A form of asexual reproduction in which an unfertilized egg develops directly into a viable embryo.", "i": "/ˌpɑː.θɪ.nəʊˈdʒen.ə.sɪs/", "o": "Greek parthenos ('virgin') + genesis ('origin').", "e": "Drone honeybees develop through haploid parthenogenesis."}, {"w": "peristalsis", "p": "noun", "c": "Zoology", "d": "The involuntary, wave-like contraction and relaxation of smooth muscle that propels food or fluid along tubular organs such as the esophagus.", "i": "/ˌper.ɪˈstæl.sɪs/", "o": "Greek peristellein ('to wrap around').", "e": "Peristalsis moves a food bolus into the stomach even against gravity."}, {"w": "phylum", "p": "noun", "c": "Zoology", "d": "A principal taxonomic rank below kingdom and above class, grouping organisms that share a fundamental body plan.", "i": "/ˈfaɪ.ləm/", "o": "Greek phylon ('tribe, race').", "e": "Mollusca is a diverse phylum encompassing snails, clams, and octopuses."}, {"w": "poikilotherm", "p": "noun", "c": "Zoology", "d": "An organism whose internal body temperature fluctuates considerably with changes in ambient environmental temperature.", "i": "/pɔɪˈkɪl.ə.θɜːm/", "o": "Greek poikilos ('varied') + thermē ('heat').", "e": "Most amphibians and fishes are poikilotherms."}, {"w": "radial symmetry", "p": "noun", "c": "Zoology", "d": "A body plan in which parts are arranged around a central axis so that any plane passing through the center divides the organism into similar halves.", "i": "/ˈreɪ.di.əl ˈsɪm.ə.tri/", "o": "Latin radius ('spoke, ray').", "e": "Adult sea stars and jellyfish exhibit radial symmetry."}, {"w": "spermatogenesis", "p": "noun", "c": "Zoology", "d": "The biological process in male gonads by which diploid spermatogonia undergo meiosis and differentiation to form haploid spermatozoa.", "i": "/ˌspɜː.mə.təˈdʒen.ə.sɪs/", "o": "Greek sperma ('seed') + genesis ('creation').", "e": "In mammals, spermatogenesis occurs continuously within the seminiferous tubules."}, {"w": "synapse", "p": "noun", "c": "Zoology", "d": "The specialized junction between two neurons, or between a neuron and an effector cell, where signals are transmitted chemically or electrically.", "i": "/ˈsaɪ.næps/", "o": "Greek synapsis ('conjunction').", "e": "Neurotransmitters diffuse across the synaptic cleft at a chemical synapse."}, {"w": "triploblastic", "p": "adjective", "c": "Zoology", "d": "Developing from three primary embryonic germ layers: ectoderm, mesoderm, and endoderm.", "i": "/ˌtrɪp.ləʊˈblæs.tɪk/", "o": "Greek triploos ('triple') + blastos ('germ').", "e": "All bilaterian animals, from flatworms to mammals, are triploblastic."}, {"w": "viviparous", "p": "adjective", "c": "Zoology", "d": "Giving birth to live young that have developed inside the mother's body and received nourishment directly from maternal tissues.", "i": "/vɪˈvɪp.ər.əs/", "o": "Latin vīvus ('alive') + parere ('to bring forth').", "e": "Placental mammals and certain sharks are viviparous."}, {"w": "zygote", "p": "noun", "c": "Zoology", "d": "The diploid cell formed by the fusion of two haploid gametes (sperm and ovum) during fertilization.", "i": "/ˈzaɪ.ɡəʊt/", "o": "Greek zygōtos ('yoked together').", "e": "Rapid mitotic divisions of the zygote initiate embryonic development."}, {"w": "angiosperm", "p": "noun", "c": "Botany", "d": "A vascular flowering plant whose seeds are enclosed within a protective ovary (fruit).", "i": "/ˈæn.dʒi.ə.spɜːm/", "o": "Greek angeion ('vessel') + sperma ('seed').", "e": "Angiosperms dominate terrestrial ecosystems and include all grasses, orchids, and fruit trees."}, {"w": "anther", "p": "noun", "c": "Botany", "d": "The pollen-producing terminal part of a flower's stamen.", "i": "/ˈæn.θər/", "o": "Greek anthēros ('flowery').", "e": "When mature, the anther splits open to release pollen grains for pollination."}, {"w": "apical meristem", "p": "noun", "c": "Botany", "d": "A region of actively dividing undifferentiated plant cells located at the tips of roots and shoots, responsible for primary growth in length.", "i": "/ˈeɪ.pɪ.kəl ˈmer.ɪ.stem/", "o": "Latin apex ('tip') + Greek meristos ('divided').", "e": "The shoot apical meristem generates new leaves and stem tissues throughout a plant's life."}, {"w": "auxin", "p": "noun", "c": "Botany", "d": "A class of plant hormones (notably indole-3-acetic acid) that regulate cell elongation, apical dominance, and phototropic curvature.", "i": "/ˈɔːk.sɪn/", "o": "Greek auxein ('to grow, increase').", "e": "Auxin accumulates on the shaded side of a stem, causing it to bend toward light."}, {"w": "bryophyte", "p": "noun", "c": "Botany", "d": "A non-vascular land plant—such as a moss, liverwort, or hornwort—that lacks true xylem and phloem and requires water for sperm motility.", "i": "/ˈbraɪ.ə.faɪt/", "o": "Greek bryon ('moss') + phyton ('plant').", "e": "Bryophytes are often called the amphibians of the plant kingdom."}, {"w": "cambium", "p": "noun", "c": "Botany", "d": "A lateral meristematic tissue layer in woody plants that divides to produce secondary xylem (wood) and secondary phloem (inner bark).", "i": "/ˈkæm.bi.əm/", "o": "Late Latin cambium ('exchange, change').", "e": "Seasonal activity of the vascular cambium forms annual growth rings in trees."}, {"w": "chlorophyll", "p": "noun", "c": "Botany", "d": "The green magnesium-containing pigment in chloroplasts of plants and algae that absorbs light energy for photosynthesis.", "i": "/ˈklɔː.rə.fɪl/", "o": "Greek khlōros ('pale green') + phyllon ('leaf').", "e": "Chlorophyll a absorbs primarily blue-violet and red wavelengths of sunlight."}, {"w": "chloroplast", "p": "noun", "c": "Botany", "d": "A double-membraned plastid organelle in plant and algal cells containing chlorophyll and thylakoids where photosynthesis takes place.", "i": "/ˈklɔː.rə.plæst/", "o": "Greek khlōros ('green') + plastos ('formed').", "e": "Palisade mesophyll cells are packed with chloroplasts to maximize light capture."}, {"w": "cotyledon", "p": "noun", "c": "Botany", "d": "An embryonic seed leaf in angiosperms and gymnosperms that stores or absorbs nutrients for the germinating seedling.", "i": "/ˌkɒt.ɪˈliː.dən/", "o": "Greek kotylēdōn ('cup-shaped hollow').", "e": "Bean seeds have two fleshy cotyledons, whereas maize grains have a single cotyledon."}, {"w": "cuticle", "p": "noun", "c": "Botany", "d": "A protective, waxy layer of cutin covering the outer epidermis of aerial plant organs to reduce water loss.", "i": "/ˈkjuː.tɪ.kəl/", "o": "Latin cuticula ('little skin').", "e": "Desert plants possess a thick cuticle to minimize non-stomatal transpiration."}, {"w": "cytokinin", "p": "noun", "c": "Botany", "d": "A group of plant growth hormones that promote cell division (cytokinesis), delay leaf senescence, and stimulate lateral bud growth.", "i": "/ˌsaɪ.təˈkaɪ.nɪn/", "o": "Greek kytos ('cell') + kinein ('to move').", "e": "The ratio of cytokinin to auxin determines whether callus tissue forms shoots or roots."}, {"w": "dicotyledon", "p": "noun", "c": "Botany", "d": "A flowering plant characterized by having two embryonic seed leaves (cotyledons), reticulate leaf venation, and taproot systems.", "i": "/daɪˌkɒt.ɪˈliː.dən/", "o": "Greek di- ('two') + cotyledon.", "e": "Peas, sunflowers, and mango trees are classic dicotyledons."}, {"w": "double fertilization", "p": "noun", "c": "Botany", "d": "A reproductive mechanism unique to angiosperms in which one sperm fuses with the egg to form a diploid zygote and a second fuses with polar nuclei to form triploid endosperm.", "i": "/ˈdʌb.əl ˌfɜː.tɪ.laɪˈzeɪ.ʃən/", "o": "Double + fertilization.", "e": "Double fertilization ensures that nutritive endosperm develops only when an egg is fertilized."}, {"w": "endosperm", "p": "noun", "c": "Botany", "d": "A nutritive tissue formed within the seeds of most flowering plants that supplies starch, proteins, and oils to the developing embryo.", "i": "/ˈen.dəʊ.spɜːm/", "o": "Greek endon ('within') + sperma ('seed').", "e": "Coconut water and white coconut meat represent liquid and cellular endosperm."}, {"w": "epiphyte", "p": "noun", "c": "Botany", "d": "A plant that grows non-parasitically on the surface of another plant (such as a tree trunk) for physical support, obtaining moisture and nutrients from air and rain.", "i": "/ˈep.ɪ.faɪt/", "o": "Greek epi- ('upon') + phyton ('plant').", "e": "Many tropical orchids and bromeliads thrive as epiphytes high in the rainforest canopy."}, {"w": "gibberellin", "p": "noun", "c": "Botany", "d": "A diterpenoid plant hormone that stimulates stem elongation, breaks seed dormancy, and promotes bolting and flowering.", "i": "/ˌdʒɪb.əˈrel.ɪn/", "o": "Named after the fungus Gibberella fujikuroi.", "e": "Spraying gibberellin on dwarf pea varieties restores normal internode length."}, {"w": "guard cell", "p": "noun", "c": "Botany", "d": "One of a pair of specialized crescent- or dumbbell-shaped epidermal cells flanking a stoma that regulate its opening and closing via turgor pressure.", "i": "/ˈɡɑːd sel/", "o": "Guard + cell.", "e": "Potassium ion uptake causes guard cells to swell and open the stomatal pore."}, {"w": "gymnosperm", "p": "noun", "c": "Botany", "d": "A vascular seed plant whose ovules and seeds are exposed on cones or scales rather than enclosed within an ovary.", "i": "/ˈdʒɪm.nə.spɜːm/", "o": "Greek gymnos ('naked') + sperma ('seed').", "e": "Pines, cycads, and Ginkgo biloba are living gymnosperms."}, {"w": "halophyte", "p": "noun", "c": "Botany", "d": "A salt-tolerant plant adapted to grow in saline soils, salt marshes, or coastal mangrove habitats.", "i": "/ˈhæl.ə.faɪt/", "o": "Greek hals ('salt') + phyton ('plant').", "e": "Mangroves are halophytes that excrete excess salt through specialized leaf glands."}, {"w": "hydrophyte", "p": "noun", "c": "Botany", "d": "A plant adapted to grow wholly or partly submerged in water, often possessing aerenchyma tissue for buoyancy and oxygen transport.", "i": "/ˈhaɪ.drə.faɪt/", "o": "Greek hydōr ('water') + phyton ('plant').", "e": "Water lilies and Hydrilla are hydrophytes common in freshwater ponds."}, {"w": "inflorescence", "p": "noun", "c": "Botany", "d": "The arrangement of flowers on a floral axis or stem, such as a raceme, umbel, spike, or capitulum.", "i": "/ˌɪn.fləˈres.əns/", "o": "Latin inflōrescere ('to begin to blossom').", "e": "A sunflower head is not a single flower but a dense capitulum inflorescence."}, {"w": "lenticel", "p": "noun", "c": "Botany", "d": "A small, porous lens-shaped opening in the bark of woody stems and roots that permits gas exchange between internal tissues and the atmosphere.", "i": "/ˈlen.tɪ.sel/", "o": "Latin lens ('lentil') + diminutive -cell.", "e": "Raised lenticels are clearly visible on the smooth bark of cherry and birch trees."}, {"w": "monocotyledon", "p": "noun", "c": "Botany", "d": "A flowering plant having a single cotyledon in the seed, typically accompanied by parallel leaf venation, fibrous roots, and scattered vascular bundles.", "i": "/ˌmɒn.ə.kɒt.ɪˈliː.dən/", "o": "Greek monos ('single') + cotyledon.", "e": "Rice, wheat, palms, and lilies are monocotyledons."}, {"w": "mycorrhiza", "p": "noun", "c": "Botany", "d": "A mutually beneficial symbiotic association between a soil fungus and the roots of a vascular plant, enhancing mineral and water uptake.", "i": "/ˌmaɪ.kəˈraɪ.zə/", "o": "Greek mykēs ('fungus') + rhiza ('root').", "e": "Over 80% of terrestrial plant species rely on mycorrhiza for phosphorus absorption."}, {"w": "phloem", "p": "noun", "c": "Botany", "d": "The living vascular tissue in plants that translocates synthesized sugars and organic nutrients from source leaves to sinks.", "i": "/ˈfləʊ.em/", "o": "Greek phloios ('bark').", "e": "Sieve-tube elements and companion cells form the conducting channels of phloem."}, {"w": "photosynthesis", "p": "noun", "c": "Botany", "d": "The biochemical process by which plants, algae, and cyanobacteria convert light energy, water, and carbon dioxide into glucose and oxygen.", "i": "/ˌfəʊ.təʊˈsɪn.θə.sɪs/", "o": "Greek phōs ('light') + synthesis ('putting together').", "e": "Light-dependent reactions of photosynthesis occur across thylakoid membranes."}, {"w": "phototropism", "p": "noun", "c": "Botany", "d": "The directional growth response of a plant organ toward (positive) or away from (negative) a light source.", "i": "/fəʊˈtɒt.rə.pɪ.zəm/", "o": "Greek phōs ('light') + tropē ('turning').", "e": "Young coleoptiles exhibit strong positive phototropism toward blue light."}, {"w": "pistil", "p": "noun", "c": "Botany", "d": "The female reproductive unit of a flower, consisting of one or more carpels comprising the stigma, style, and ovule-bearing ovary.", "i": "/ˈpɪs.tɪl/", "o": "Latin pistillum ('pestle').", "e": "Pollen grains land on the sticky stigma at the tip of the pistil."}, {"w": "pollination", "p": "noun", "c": "Botany", "d": "The transfer of pollen grains from the anther to the receptive stigma of a flower (or ovule in gymnosperms), preceding fertilization.", "i": "/ˌpɒl.ɪˈneɪ.ʃən/", "o": "Latin pollen ('fine flour, dust').", "e": "Wind, bees, bats, and hummingbirds serve as agents of cross-pollination."}, {"w": "pteridophyte", "p": "noun", "c": "Botany", "d": "A seedless vascular plant—such as a fern, horsetail, or clubmoss—that reproduces via spores and possesses true roots, stems, and leaves.", "i": "/təˈrɪd.ə.faɪt/", "o": "Greek pteris ('fern') + phyton ('plant').", "e": "Ferns are pteridophytes that bear sporangia on the underside of fronds."}, {"w": "rhizome", "p": "noun", "c": "Botany", "d": "A horizontal, usually underground plant stem that sends out roots and shoots from its nodes, serving in storage and vegetative propagation.", "i": "/ˈraɪ.zəʊm/", "o": "Greek rhizōma ('mass of roots').", "e": "Ginger and turmeric are edible underground rhizomes."}, {"w": "stamen", "p": "noun", "c": "Botany", "d": "The pollen-producing male reproductive organ of a flower, typically consisting of a slender filament supporting an anther.", "i": "/ˈsteɪ.mən/", "o": "Latin stāmen ('warp thread').", "e": "Hibiscus flowers feature numerous stamens fused around the central style."}, {"w": "stoma", "p": "noun", "c": "Botany", "d": "A microscopic pore in the epidermis of a leaf or young stem, bordered by guard cells, through which gases and water vapor diffuse (plural: stomata).", "i": "/ˈstəʊ.mə/", "o": "Greek stoma ('mouth').", "e": "Most terrestrial dicot leaves have a higher density of stomata on the lower epidermis."}, {"w": "transpiration", "p": "noun", "c": "Botany", "d": "The loss of water vapor from aerial parts of a plant, primarily through open stomata, generating the pull that drives xylem sap upward.", "i": "/ˌtræn.spɪˈreɪ.ʃən/", "o": "Latin trāns- ('across') + spīrāre ('to breathe').", "e": "High wind speed and low humidity accelerate the rate of transpiration."}, {"w": "turgor pressure", "p": "noun", "c": "Botany", "d": "The outward hydrostatic pressure exerted by the vacuole and cytoplasm against the cell wall in a turgid plant cell.", "i": "/ˈtɜː.ɡər ˈpreʃ.ər/", "o": "Latin turgor ('swelling').", "e": "Loss of turgor pressure causes herbaceous leaves and stems to wilt."}, {"w": "xerophyte", "p": "noun", "c": "Botany", "d": "A plant structurally and physiologically adapted to survive in arid or desert environments with minimal water availability.", "i": "/ˈzɪə.rə.faɪt/", "o": "Greek xēros ('dry') + phyton ('plant').", "e": "Cacti are xerophytes whose leaves are modified into spines to reduce water loss."}, {"w": "xylem", "p": "noun", "c": "Botany", "d": "The lignified vascular tissue in plants that conducts water and dissolved mineral ions upward from the roots and provides mechanical support.", "i": "/ˈzaɪ.ləm/", "o": "Greek xylon ('wood').", "e": "Xylem vessels and tracheids form continuous, dead hollow tubes for water transport."}, {"w": "allele", "p": "noun", "c": "Biology", "d": "One of two or more alternative forms of a gene occupying the same locus on homologous chromosomes.", "i": "/ˈæl.iːl/", "o": "Greek allēlōn ('of one another').", "e": "The ABO blood group system in humans is governed by three alleles: IA, IB, and i."}, {"w": "anaphase", "p": "noun", "c": "Biology", "d": "The stage of mitosis or meiosis in which sister chromatids or homologous chromosomes separate and move toward opposite spindle poles.", "i": "/ˈæn.ə.feɪz/", "o": "Greek ana- ('back, up') + phasis ('stage').", "e": "Shortening of kinetochore microtubules pulls daughter chromosomes apart during anaphase."}, {"w": "antibody", "p": "noun", "c": "Biology", "d": "A Y-shaped immunoglobulin protein secreted by plasma B cells that specifically binds and neutralizes foreign antigens.", "i": "/ˈæn.ti.bɒd.i/", "o": "Anti- ('against') + body.", "e": "Each antibody recognizes a unique molecular epitope on an invading pathogen."}, {"w": "antigen", "p": "noun", "c": "Biology", "d": "Any foreign molecule or surface structure—typically a protein or polysaccharide—capable of triggering an immune response.", "i": "/ˈæn.tɪ.dʒən/", "o": "Blend of antibody + generator.", "e": "Vaccines introduce harmless viral antigens to build immunological memory."}, {"w": "apoptosis", "p": "noun", "c": "Biology", "d": "Genetically programmed, orderly cell death that eliminates damaged or unneeded cells without triggering inflammation.", "i": "/ˌæp.ɒpˈtəʊ.sɪs/", "o": "Greek apóptōsis ('falling off', as of leaves).", "e": "Apoptosis removes the webbed tissue between human fingers during embryonic development."}, {"w": "ATP", "p": "noun", "c": "Biology", "d": "Adenosine triphosphate: the primary high-energy nucleotide molecule that stores and transfers chemical energy within living cells.", "i": "/ˌeɪ.tiːˈpiː/", "o": "Initialism of adenosine triphosphate.", "e": "Hydrolysis of ATP to ADP releases energy to drive muscle contraction and active transport."}, {"w": "autosome", "p": "noun", "c": "Biology", "d": "Any chromosome in a eukaryotic cell other than a sex chromosome.", "i": "/ˈɔː.tə.səʊm/", "o": "Greek autos ('self') + sōma ('body').", "e": "Humans have 22 pairs of autosomes and 1 pair of sex chromosomes."}, {"w": "bacteriophage", "p": "noun", "c": "Biology", "d": "A virus that specifically infects and replicates within bacterial cells.", "i": "/bækˈtɪə.ri.ə.feɪdʒ/", "o": "Bacteria + Greek phagein ('to eat').", "e": "Hershey and Chase used T2 bacteriophages to prove that DNA is the genetic material."}, {"w": "binary fission", "p": "noun", "c": "Biology", "d": "A mode of asexual reproduction in prokaryotes and some single-celled eukaryotes where a parent cell divides into two genetically identical daughter cells.", "i": "/ˈbaɪ.nə.ri ˈfɪʃ.ən/", "o": "Latin bīnārius ('twofold') + fissiō ('splitting').", "e": "Under optimal conditions, E. coli can divide by binary fission every 20 minutes."}, {"w": "biodiversity", "p": "noun", "c": "Biology", "d": "The variety and variability of life on Earth across genetic, species, and ecosystem levels.", "i": "/ˌbaɪ.əʊ.daɪˈvɜː.sə.ti/", "o": "Blend of biological + diversity.", "e": "The Western Ghats is recognized as a global biodiversity hotspot."}, {"w": "biome", "p": "noun", "c": "Biology", "d": "A major regional ecological community defined by its prevailing climate, soil, and characteristic dominant vegetation and wildlife.", "i": "/ˈbaɪ.əʊm/", "o": "Greek bios ('life') + -ome.", "e": "Tundra, taiga, savanna, and tropical rainforest are major terrestrial biomes."}, {"w": "biosphere", "p": "noun", "c": "Biology", "d": "The global ecological sum of all zones of Earth's crust, hydrosphere, and atmosphere capable of supporting living organisms.", "i": "/ˈbaɪ.ə.sfɪər/", "o": "Greek bios ('life') + sphaira ('sphere').", "e": "Carbon and nitrogen cycle continuously between the biosphere and abiotic reservoirs."}, {"w": "carbohydrate", "p": "noun", "c": "Biology", "d": "An organic biomolecule composed of carbon, hydrogen, and oxygen (typically in a 1:2:1 ratio) serving as energy fuel or structural support.", "i": "/ˌkɑː.bəʊˈhaɪ.dreɪt/", "o": "Carbon + hydrate.", "e": "Glucose, starch, glycogen, and cellulose are biologically vital carbohydrates."}, {"w": "cellulose", "p": "noun", "c": "Biology", "d": "An insoluble structural polysaccharide composed of beta-glucose chains that forms the primary framework of plant cell walls.", "i": "/ˈsel.jʊ.ləʊs/", "o": "French cellulose, from Latin cellula ('little cell').", "e": "Ruminants rely on symbiotic gut microbes to digest dietary cellulose."}, {"w": "chromosome", "p": "noun", "c": "Biology", "d": "A thread-like structure of tightly coiled DNA and histone proteins in the cell nucleus that carries linear arrays of genes.", "i": "/ˈkrəʊ.mə.səʊm/", "o": "Greek khrōma ('color') + sōma ('body').", "e": "Chromosomes condense into visible X-shaped structures during prophase."}, {"w": "clade", "p": "noun", "c": "Biology", "d": "A monophyletic evolutionary group consisting of a single common ancestor and all of its descendants.", "i": "/kleɪd/", "o": "Greek klados ('branch').", "e": "Modern phylogenetics places birds and crocodilians within the archosaur clade."}, {"w": "codon", "p": "noun", "c": "Biology", "d": "A sequence of three consecutive nucleotides on mRNA that specifies a particular amino acid or a stop signal during protein synthesis.", "i": "/ˈkəʊ.dɒn/", "o": "Code + -on.", "e": "The codon AUG serves as the universal start signal and codes for methionine."}, {"w": "cytoplasm", "p": "noun", "c": "Biology", "d": "The gelatinous intracellular fluid (cytosol) and suspended organelles enclosed by the plasma membrane, excluding the nucleus.", "i": "/ˈsaɪ.tə.plæz.əm/", "o": "Greek kytos ('cell') + plasma ('molded substance').", "e": "Glycolysis takes place within the cytoplasm of both prokaryotic and eukaryotic cells."}, {"w": "denaturation", "p": "noun", "c": "Biology", "d": "The structural unfolding of a protein or nucleic acid caused by extreme heat, pH, or chemicals, resulting in loss of biological function.", "i": "/diːˌneɪ.tʃəˈreɪ.ʃən/", "o": "De- ('away') + nature.", "e": "Boiling an enzyme causes irreversible denaturation of its active site."}, {"w": "diploid", "p": "adjective", "c": "Biology", "d": "Containing two complete homologous sets of chromosomes (2n), one inherited from each parent.", "i": "/ˈdɪp.lɔɪd/", "o": "Greek diploos ('double') + -oid.", "e": "Human somatic cells are diploid with 46 chromosomes."}, {"w": "DNA", "p": "noun", "c": "Biology", "d": "Deoxyribonucleic acid: the double-stranded helical macromolecule that encodes hereditary genetic instructions in nearly all organisms.", "i": "/ˌdiː.enˈeɪ/", "o": "Initialism of deoxyribonucleic acid.", "e": "Complementary base pairing (A-T and G-C) allows accurate DNA replication."}, {"w": "ecology", "p": "noun", "c": "Biology", "d": "The scientific study of the interactions between living organisms and their biotic and abiotic environment.", "i": "/ɪˈkɒl.ə.dʒi/", "o": "Greek oikos ('house, dwelling') + -logia ('study').", "e": "Population ecology examines how birth rates and predation shape species abundance."}, {"w": "ecosystem", "p": "noun", "c": "Biology", "d": "A functional biological community of interacting organisms together with their physical chemical environment.", "i": "/ˈiː.kəʊˌsɪs.təm/", "o": "Eco- ('environment') + system.", "e": "Energy flows unidirectionally through an ecosystem from producers to decomposers."}, {"w": "enzyme", "p": "noun", "c": "Biology", "d": "A biological catalyst—almost always a globular protein—that accelerates a specific biochemical reaction by lowering activation energy.", "i": "/ˈen.zaɪm/", "o": "Greek enzymos ('leavened').", "e": "Salivary amylase is an enzyme that begins starch digestion in the mouth."}, {"w": "epigenetics", "p": "noun", "c": "Biology", "d": "The study of heritable changes in gene expression that occur without altering the underlying DNA nucleotide sequence.", "i": "/ˌep.ɪ.dʒəˈnet.ɪks/", "o": "Greek epi- ('over, above') + genetics.", "e": "DNA methylation and histone acetylation are key mechanisms in epigenetics."}, {"w": "eukaryote", "p": "noun", "c": "Biology", "d": "An organism whose cells possess a membrane-bound true nucleus and specialized membrane-enclosed organelles.", "i": "/juːˈkær.i.əʊt/", "o": "Greek eu- ('true, good') + karyon ('kernel, nucleus').", "e": "All animals, plants, fungi, and protists are eukaryotes."}, {"w": "evolution", "p": "noun", "c": "Biology", "d": "The change in heritable allele frequencies in biological populations over successive generations through natural selection, drift, and mutation.", "i": "/ˌiː.vəˈluː.ʃən/", "o": "Latin ēvolūtiō ('unrolling').", "e": "Antibiotic resistance in bacteria demonstrates rapid evolution in real time."}, {"w": "exon", "p": "noun", "c": "Biology", "d": "A coding segment of a eukaryotic gene that is retained in mature mRNA after splicing and translated into protein.", "i": "/ˈek.sɒn/", "o": "Short for expressed region.", "e": "Alternative splicing joins different combinations of exons to yield diverse proteins."}, {"w": "fermentation", "p": "noun", "c": "Biology", "d": "An anaerobic metabolic pathway that regenerates NAD+ from NADH, yielding small amounts of ATP alongside ethanol or lactic acid.", "i": "/ˌfɜː.menˈteɪ.ʃən/", "o": "Latin fermentum ('yeast, leaven').", "e": "Yeast performs alcoholic fermentation during bread baking and brewing."}, {"w": "gene", "p": "noun", "c": "Biology", "d": "A functional unit of heredity consisting of a DNA segment that encodes a polypeptide or functional RNA molecule.", "i": "/dʒiːn/", "o": "Coined by Wilhelm Johannsen from Greek genos ('race, offspring').", "e": "Mutations in the CFTR gene cause cystic fibrosis."}, {"w": "genome", "p": "noun", "c": "Biology", "d": "The complete set of genetic material (DNA or RNA) present in a cell or organism.", "i": "/ˈdʒiː.nəʊm/", "o": "Blend of gene + chromosome.", "e": "The Human Genome Project mapped roughly 3 billion base pairs."}, {"w": "genotype", "p": "noun", "c": "Biology", "d": "The specific genetic constitution of an organism with respect to one or more traits.", "i": "/ˈdʒen.ə.taɪp/", "o": "Gene + type.", "e": "An individual with the genotype Tt displays the dominant tall phenotype."}, {"w": "glycolysis", "p": "noun", "c": "Biology", "d": "The universal ten-step cytoplasmic pathway that splits one six-carbon glucose molecule into two three-carbon pyruvate molecules, netting 2 ATP.", "i": "/ɡlaɪˈkɒl.ɪ.sɪs/", "o": "Greek glykys ('sweet') + lysis ('loosening').", "e": "Glycolysis operates identically whether oxygen is present or absent."}, {"w": "haploid", "p": "adjective", "c": "Biology", "d": "Containing a single unpaired set of chromosomes (n), characteristic of gametes and gametophyte stages.", "i": "/ˈhæp.lɔɪd/", "o": "Greek haplous ('single') + -oid.", "e": "Meiosis reduces chromosome number from diploid to haploid."}, {"w": "heterozygous", "p": "adjective", "c": "Biology", "d": "Having two different alleles at a corresponding gene locus on homologous chromosomes.", "i": "/ˌhet.ər.əˈzaɪ.ɡəs/", "o": "Greek heteros ('other') + zygōtos ('yoked').", "e": "A heterozygous carrier of a recessive disorder typically shows no symptoms."}, {"w": "homozygous", "p": "adjective", "c": "Biology", "d": "Having two identical alleles at a specific gene locus on homologous chromosomes.", "i": "/ˌhɒm.əˈzaɪ.ɡəs/", "o": "Greek homos ('same') + zygōtos ('yoked').", "e": "True-breeding pea plants are homozygous for their selected traits."}, {"w": "intron", "p": "noun", "c": "Biology", "d": "A non-coding intervening nucleotide sequence within a eukaryotic gene that is transcribed into pre-mRNA and subsequently spliced out.", "i": "/ˈɪn.trɒn/", "o": "Short for intragenic region.", "e": "Spliceosomes excise introns before mRNA exits the nucleus."}, {"w": "karyotype", "p": "noun", "c": "Biology", "d": "An organized visual profile of an individual's metaphase chromosomes arranged by size, centromere position, and banding pattern.", "i": "/ˈkær.i.ə.taɪp/", "o": "Greek karyon ('nucleus') + type.", "e": "A clinical karyotype can detect chromosomal abnormalities such as trisomy 21."}, {"w": "Krebs cycle", "p": "noun", "c": "Biology", "d": "The cyclic series of enzymatic reactions in the mitochondrial matrix (also called the citric acid cycle) that oxidizes acetyl-CoA to CO2 and generates NADH and FADH2.", "i": "/ˈkrebz ˌsaɪ.kəl/", "o": "Named after biochemist Hans Krebs (1937).", "e": "Each glucose molecule drives two turns of the Krebs cycle."}, {"w": "lysosome", "p": "noun", "c": "Biology", "d": "A membrane-bound organelle in animal cells packed with acidic hydrolytic enzymes that digest macromolecules, worn-out organelles, and pathogens.", "i": "/ˈlaɪ.sə.səʊm/", "o": "Greek lysis ('dissolution') + sōma ('body').", "e": "Macrophages use lysosomes to destroy engulfed bacteria."}, {"w": "meiosis", "p": "noun", "c": "Biology", "d": "A specialized two-stage nuclear division in sexually reproducing organisms that halves the chromosome number and generates genetic variation via crossing over.", "i": "/maɪˈəʊ.sɪs/", "o": "Greek meiōsis ('lessening').", "e": "Meiosis produces four genetically distinct haploid gametes from one diploid parent cell."}, {"w": "metabolism", "p": "noun", "c": "Biology", "d": "The totality of enzyme-catalyzed chemical reactions—comprising anabolism and catabolism—that sustain life in an organism.", "i": "/məˈtæb.ə.lɪ.zəm/", "o": "Greek metabolē ('change').", "e": "Thyroid hormones regulate basal metabolism across mammalian tissues."}, {"w": "metaphase", "p": "noun", "c": "Biology", "d": "The stage of mitosis or meiosis during which condensed chromosomes align along the equatorial plane of the cell.", "i": "/ˈmet.ə.feɪz/", "o": "Greek meta- ('between') + phasis ('stage').", "e": "The spindle assembly checkpoint verifies chromosome attachment at metaphase."}, {"w": "mitochondrion", "p": "noun", "c": "Biology", "d": "A double-membraned eukaryotic organelle with folded inner cristae that generates most cellular ATP via oxidative phosphorylation.", "i": "/ˌmaɪ.təˈkɒn.dri.ən/", "o": "Greek mitos ('thread') + khondrion ('little granule').", "e": "Skeletal muscle fibers contain dense populations of mitochondria."}, {"w": "mitosis", "p": "noun", "c": "Biology", "d": "Equational nuclear division in eukaryotic cells that produces two genetically identical daughter nuclei with the same chromosome number as the parent.", "i": "/maɪˈtəʊ.sɪs/", "o": "Greek mitos ('thread', referring to chromatin threads).", "e": "Mitosis enables tissue growth, repair, and asexual reproduction."}, {"w": "mRNA", "p": "noun", "c": "Biology", "d": "Messenger RNA: a single-stranded ribonucleic acid transcribed from a DNA template that carries genetic codons to ribosomes for translation.", "i": "/ˌem.ɑːr.enˈeɪ/", "o": "Initialism of messenger ribonucleic acid.", "e": "In eukaryotes, a 5' cap and poly-A tail protect mRNA from enzymatic degradation."}, {"w": "mutation", "p": "noun", "c": "Biology", "d": "A permanent, heritable alteration in the nucleotide sequence or chromosomal structure of an organism's genome.", "i": "/mjuːˈteɪ.ʃən/", "o": "Latin mūtātiō ('change').", "e": "A single point mutation in the beta-globin gene causes sickle-cell anemia."}, {"w": "natural selection", "p": "noun", "c": "Biology", "d": "The evolutionary mechanism proposed by Charles Darwin whereby individuals with heritable traits better suited to their environment survive and reproduce more successfully.", "i": "/ˈnætʃ.ər.əl sɪˈlek.ʃən/", "o": "Natural + selection.", "e": "Natural selection drove the diversification of beak shapes among Darwin's finches."}, {"w": "nucleotide", "p": "noun", "c": "Biology", "d": "The monomeric building block of nucleic acids, consisting of a five-carbon sugar, a phosphate group, and a nitrogenous base.", "i": "/ˈnjuː.kli.ə.taɪd/", "o": "Nucleus + -ide.", "e": "DNA polymerase links nucleotides together via phosphodiester bonds."}, {"w": "nucleus", "p": "noun", "c": "Biology", "d": "The membrane-bound control organelle of eukaryotic cells that houses chromosomal DNA and coordinates transcription and replication.", "i": "/ˈnjuː.kli.əs/", "o": "Latin nucleus ('kernel, inner part').", "e": "Nuclear pores regulate the transport of RNA and proteins across the nucleus envelope."}, {"w": "organelle", "p": "noun", "c": "Biology", "d": "A specialized, membrane-bound or macromolecular subunit within a cell that performs a distinct physiological function.", "i": "/ˌɔː.ɡəˈnel/", "o": "Diminutive of organ.", "e": "The Golgi apparatus is an organelle that modifies and packages secretory proteins."}, {"w": "osmosis", "p": "noun", "c": "Biology", "d": "The passive net diffusion of water molecules across a selectively permeable membrane from a region of higher water potential to lower water potential.", "i": "/ɒzˈməʊ.sɪs/", "o": "Greek ōsmos ('push, thrust').", "e": "Root hair cells absorb soil water primarily by osmosis."}, {"w": "phenotype", "p": "noun", "c": "Biology", "d": "The observable physical, biochemical, and behavioral traits of an organism resulting from the interaction of its genotype with the environment.", "i": "/ˈfiː.nə.taɪp/", "o": "Greek phainein ('to show') + type.", "e": "Flower color and seed texture are easily scored aspects of a plant's phenotype."}, {"w": "phylogeny", "p": "noun", "c": "Biology", "d": "The evolutionary history and branching relationships among species or higher taxonomic groups.", "i": "/faɪˈlɒdʒ.ə.ni/", "o": "Greek phylon ('tribe') + -geneia ('origin').", "e": "Ribosomal RNA sequencing revolutionized the phylogeny of prokaryotes."}, {"w": "plasmid", "p": "noun", "c": "Biology", "d": "A small, circular, extrachromosomal DNA molecule found in bacteria and some yeasts that replicates independently and is widely used as a cloning vector.", "i": "/ˈplæz.mɪd/", "o": "Cytoplasm + -id.", "e": "Recombinant insulin is produced by inserting the human insulin gene into a bacterial plasmid."}, {"w": "prokaryote", "p": "noun", "c": "Biology", "d": "A unicellular organism (bacteria or archaea) lacking a membrane-bound nucleus and membrane-enclosed organelles.", "i": "/prəʊˈkær.i.əʊt/", "o": "Greek pro- ('before') + karyon ('nucleus').", "e": "In a prokaryote, circular DNA resides in an unbound nucleoid region."}, {"w": "prophase", "p": "noun", "c": "Biology", "d": "The initial stage of mitosis or meiosis during which chromatin condenses into visible chromosomes, the nuclear envelope breaks down, and the spindle forms.", "i": "/ˈprəʊ.feɪz/", "o": "Greek pro- ('before') + phasis ('stage').", "e": "Crossing over between homologous chromosomes occurs during prophase I of meiosis."}, {"w": "protein", "p": "noun", "c": "Biology", "d": "A macromolecule composed of one or more folded polypeptide chains of amino acids, performing structural, enzymatic, transport, and signaling roles.", "i": "/ˈprəʊ.tiːn/", "o": "Greek prōteios ('primary, of first rank').", "e": "A protein's three-dimensional tertiary structure determines its biological specificity."}, {"w": "recessive", "p": "adjective", "c": "Biology", "d": "Describing an allele or trait whose phenotypic expression is masked in the presence of a dominant allele and appears only when homozygous.", "i": "/rɪˈses.ɪv/", "o": "Latin recēdere ('to recede, go back').", "e": "Albinism is inherited as an autosomal recessive condition."}, {"w": "replication", "p": "noun", "c": "Biology", "d": "The semiconservative biological process of producing two identical DNA copies from a single original DNA molecule.", "i": "/ˌrep.lɪˈkeɪ.ʃən/", "o": "Latin replicātiō ('folding back').", "e": "DNA replication occurs during the S phase of the cell cycle."}, {"w": "ribosome", "p": "noun", "c": "Biology", "d": "A non-membranous ribonucleoprotein particle composed of rRNA and proteins that catalyzes protein synthesis by translating mRNA.", "i": "/ˈraɪ.bə.səʊm/", "o": "Ribonucleic acid + Greek sōma ('body').", "e": "Prokaryotes possess 70S ribosomes, whereas eukaryotic cytoplasm contains 80S ribosomes."}, {"w": "telophase", "p": "noun", "c": "Biology", "d": "The final stage of mitosis or meiosis in which separated chromosomes decondense and new nuclear envelopes re-form around each daughter set.", "i": "/ˈtel.ə.feɪz/", "o": "Greek telos ('end') + phasis ('stage').", "e": "Cytokinesis usually begins concurrently with telophase."}, {"w": "transcription", "p": "noun", "c": "Biology", "d": "The synthesis of a complementary RNA strand from a DNA template catalyzed by RNA polymerase.", "i": "/trænˈskrɪp.ʃən/", "o": "Latin trānscrībere ('to copy across').", "e": "Transcription is the first step of gene expression in the central dogma."}, {"w": "translation", "p": "noun", "c": "Biology", "d": "The decoding of an mRNA nucleotide sequence by ribosomes and tRNA molecules to assemble a specific polypeptide chain.", "i": "/trænsˈleɪ.ʃən/", "o": "Latin trānslātiō ('carrying across').", "e": "During translation, tRNA anticodons pair with complementary mRNA codons."}, {"w": "vacuole", "p": "noun", "c": "Biology", "d": "A membrane-bound fluid-filled sac within a cell used for water storage, turgor maintenance, waste isolation, or digestion.", "i": "/ˈvæk.ju.əʊl/", "o": "Latin vacuus ('empty') + -ole.", "e": "A mature plant cell's central vacuole can occupy up to 90% of its volume."}, {"w": "aberration", "p": "noun", "c": "General Science", "d": "A departure from the normal, expected, or standard type, structure, or optical path.", "i": "/ˌæb.əˈreɪ.ʃən/", "o": "Latin aberrātiō ('wandering away').", "e": "Chromatic aberration in simple microscope lenses causes colored fringes around specimens."}, {"w": "abstract", "p": "noun", "c": "General Science", "d": "A concise summary of a scientific research paper, thesis, or presentation stating its purpose, methods, key results, and conclusion.", "i": "/ˈæb.strækt/", "o": "Latin abstrahere ('to draw away').", "e": "Reviewers read the abstract first to judge the relevance of a journal article."}, {"w": "anomalous", "p": "adjective", "c": "General Science", "d": "Deviating from what is standard, normal, or predicted by an established scientific rule or model.", "i": "/əˈnɒm.ə.ləs/", "o": "Greek anōmalos ('uneven, irregular').", "e": "Water exhibits anomalous expansion when cooled between 4 °C and 0 °C."}, {"w": "catalyst", "p": "noun", "c": "General Science", "d": "A substance that increases the rate of a chemical reaction without itself undergoing any permanent chemical change.", "i": "/ˈkæt.əl.ɪst/", "o": "Greek katalysis ('dissolution').", "e": "Platinum acts as a heterogeneous catalyst in automobile catalytic converters."}, {"w": "control", "p": "noun", "c": "General Science", "d": "A baseline group or standard in a scientific experiment that is kept under normal conditions without the experimental treatment for comparison.", "i": "/kənˈtrəʊl/", "o": "Medieval Latin contrārotulus ('counter-roll').", "e": "Including an untreated control group confirms that the observed effect is due to the drug."}, {"w": "empirical", "p": "adjective", "c": "General Science", "d": "Based on, concerned with, or verifiable by direct observation and experiment rather than pure theory or logic alone.", "i": "/ɪmˈpɪr.ɪ.kəl/", "o": "Greek empeirikos ('experienced').", "e": "Mendel's laws were derived from empirical data collected across thousands of pea plants."}, {"w": "equilibrium", "p": "noun", "c": "General Science", "d": "A state of balance in which opposing forces, chemical reaction rates, or ecological processes occur at equal rates with no net change.", "i": "/ˌiː.kwɪˈlɪb.ri.əm/", "o": "Latin aequus ('equal') + lībra ('balance').", "e": "Hardy-Weinberg equilibrium describes a non-evolving population."}, {"w": "hypothesis", "p": "noun", "c": "General Science", "d": "A testable, falsifiable proposed explanation for a natural phenomenon formulated as a starting point for scientific investigation.", "i": "/haɪˈpɒθ.ə.sɪs/", "o": "Greek hypothesis ('foundation, supposition').", "e": "The researcher designed a controlled experiment to test the null hypothesis."}, {"w": "inference", "p": "noun", "c": "General Science", "d": "A logical conclusion reached on the basis of empirical evidence and deductive or inductive reasoning.", "i": "/ˈɪn.fər.əns/", "o": "Latin īnferre ('to bring in, deduce').", "e": "Fossil footprints allow paleontologists to draw inferences about dinosaur gait."}, {"w": "nomenclature", "p": "noun", "c": "General Science", "d": "A systematic set of rules and terms used for naming organisms, chemical compounds, or structures within a discipline.", "i": "/nəˈmen.klə.tʃər/", "o": "Latin nōmenclātūra ('calling by name').", "e": "Linnaean binomial nomenclature assigns every species a Latin genus and specific epithet."}, {"w": "observation", "p": "noun", "c": "General Science", "d": "The active acquisition of qualitative or quantitative information about a phenomenon using the senses or scientific instruments.", "i": "/ˌɒb.zəˈveɪ.ʃən/", "o": "Latin observātiō ('watching over').", "e": "Careful microscopic observation revealed previously unseen cellular structures."}, {"w": "paradigm", "p": "noun", "c": "General Science", "d": "A fundamental theoretical framework or accepted pattern of thought that guides scientific research in a given era.", "i": "/ˈpær.ə.daɪm/", "o": "Greek paradeigma ('pattern, example').", "e": "Plate tectonics triggered a major paradigm shift in Earth sciences."}, {"w": "phenomenon", "p": "noun", "c": "General Science", "d": "An observable fact, event, or occurrence in nature that is investigated scientifically.", "i": "/fɪˈnɒm.ɪ.nən/", "o": "Greek phainomenon ('thing appearing to view').", "e": "Bioluminescence is a striking biological phenomenon in deep-sea organisms."}, {"w": "postulate", "p": "noun", "c": "General Science", "d": "A statement or principle assumed to be true as a basis for reasoning, proof, or scientific theory.", "i": "/ˈpɒs.tʃʊ.leɪt/", "o": "Latin postulātum ('something demanded').", "e": "Koch's postulates establish criteria to link a specific microbe to a disease."}, {"w": "protocol", "p": "noun", "c": "General Science", "d": "A detailed, standardized step-by-step procedure for conducting a laboratory experiment or clinical study.", "i": "/ˈprəʊ.tə.kɒl/", "o": "Greek prōtokollon ('first glued sheet').", "e": "Following the PCR protocol precisely prevents sample contamination."}, {"w": "qualitative", "p": "adjective", "c": "General Science", "d": "Relating to non-numerical descriptive attributes such as color, texture, behavior, or presence/absence of a substance.", "i": "/ˈkwɒl.ɪ.tə.tɪv/", "o": "Latin quālitās ('quality').", "e": "Benedict's test provides a qualitative color change indicating reducing sugars."}, {"w": "quantitative", "p": "adjective", "c": "General Science", "d": "Relating to measurable numerical quantities, concentrations, rates, or statistical counts.", "i": "/ˈkwɒn.tɪ.tə.tɪv/", "o": "Latin quantitās ('quantity').", "e": "Spectrophotometry yields quantitative measurements of enzyme reaction rates."}, {"w": "specimen", "p": "noun", "c": "General Science", "d": "An individual organism, tissue sample, mineral, or part preserved or prepared as a representative example for scientific study.", "i": "/ˈspes.ɪ.mən/", "o": "Latin specimen ('mark, example').", "e": "The herbarium houses thousands of pressed botanical specimens."}, {"w": "synthesis", "p": "noun", "c": "General Science", "d": "The formation of a complex compound or unified theory by combining simpler elements or ideas.", "i": "/ˈsɪn.θə.sɪs/", "o": "Greek synthesis ('putting together').", "e": "The Modern Synthesis unified Darwinian selection with Mendelian genetics."}, {"w": "taxonomy", "p": "noun", "c": "General Science", "d": "The science of classifying, naming, and organizing living organisms into hierarchical groups based on shared characteristics and evolutionary relationships.", "i": "/tækˈsɒn.ə.mi/", "o": "Greek taxis ('arrangement') + nomos ('law').", "e": "Modern taxonomy integrates morphological traits with molecular phylogenetics."}, {"w": "theory", "p": "noun", "c": "General Science", "d": "A well-substantiated, comprehensive explanation of some aspect of the natural world backed by a large body of repeatedly tested evidence.", "i": "/ˈθɪə.ri/", "o": "Greek theōria ('contemplation, speculation').", "e": "Cell theory states that all living things are composed of cells."}, {"w": "validity", "p": "noun", "c": "General Science", "d": "The extent to which an experiment, test, or measurement accurately assesses what it is intended to measure.", "i": "/vəˈlɪd.ə.ti/", "o": "Latin validus ('strong, sound').", "e": "Controlling confounding variables strengthens the internal validity of a study."}, {"w": "variable", "p": "noun", "c": "General Science", "d": "Any factor, trait, or condition in an experiment that can exist in differing amounts or types and is manipulated, measured, or controlled.", "i": "/ˈveə.ri.ə.bəl/", "o": "Latin variābilis ('changeable').", "e": "Light intensity is the independent variable in this photosynthesis experiment."}];
+
+const STORAGE_FAVS = 'magesh_dict_favs_v1';
+const STORAGE_CUSTOM = 'magesh_dict_custom_v1';
+const STORAGE_THEME = 'magesh_dict_theme_v1';
+const PAGE_SIZE = 50;
+
+let state = {
+  search: '',
+  category: 'All',
+  letter: 'All',
+  favOnly: false,
+  favs: new Set(),
+  customEntries: [],
+  allIndex: [],
+  filtered: [],
+  shownCount: PAGE_SIZE,
+  quizScore: 0,
+  quizTotal: 0,
+  quizAnswered: false
+};
+
+function normEntry(item) {
+  return {
+    w: String(item.w || ''),
+    p: String(item.p || item.pos || 'word'),
+    c: String(item.c || item.cat || 'General English'),
+    d: String(item.d || item.def || ''),
+    i: item.i || item.ipa || '',
+    o: item.o || item.etym || '',
+    e: item.e || item.ex || ''
+  };
+}
+
+function rebuildIndex() {
+  const map = new Map();
+  for (const raw of BASE_ENTRIES) {
+    const it = normEntry(raw);
+    map.set(it.w.toLowerCase(), it);
+  }
+  for (const raw of state.customEntries) {
+    const it = normEntry(raw);
+    map.set(it.w.toLowerCase(), it);
+  }
+  state.allIndex = Array.from(map.values());
+}
+
+function loadStorage() {
+  try {
+    const f = JSON.parse(localStorage.getItem(STORAGE_FAVS) || '[]');
+    if (Array.isArray(f)) state.favs = new Set(f);
+    const c = JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '[]');
+    if (Array.isArray(c)) state.customEntries = c;
+    const t = localStorage.getItem(STORAGE_THEME);
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  } catch (e) {}
+}
+
+function saveFavs() {
+  try { localStorage.setItem(STORAGE_FAVS, JSON.stringify([...state.favs])); } catch (e) {}
+}
+
+function saveCustom() {
+  try { localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(state.customEntries)); } catch (e) {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function computeFiltered() {
+  const q = state.search.trim().toLowerCase();
+  const exact = [], prefix = [], substr = [], defMatch = [];
+  const searchDef = q.length >= 3;
+
+  for (let idx = 0; idx < state.allIndex.length; idx++) {
+    const item = state.allIndex[idx];
+    if (state.category !== 'All' && item.c !== state.category) continue;
+    if (state.favOnly && !state.favs.has(item.w.toLowerCase())) continue;
+    if (state.letter !== 'All' && !item.w.toUpperCase().startsWith(state.letter)) continue;
+
+    if (!q) {
+      exact.push(item);
+      continue;
+    }
+    const wl = item.w.toLowerCase();
+    if (wl === q) exact.push(item);
+    else if (wl.startsWith(q)) prefix.push(item);
+    else if (wl.includes(q)) substr.push(item);
+    else if (searchDef && (item.d.toLowerCase().includes(q) || (item.o && item.o.toLowerCase().includes(q)))) {
+      defMatch.push(item);
+    }
+  }
+  state.filtered = exact.concat(prefix, substr, defMatch);
+  state.shownCount = PAGE_SIZE;
+}
+
+function catClass(cat) {
+  if (cat === 'Zoology') return 'cat-Zoology';
+  if (cat === 'Botany') return 'cat-Botany';
+  if (cat === 'Biology') return 'cat-Biology';
+  if (cat === 'General Science') return 'cat-General';
+  return 'cat-English';
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function speakWord(word) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech synthesis not supported on this browser.');
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = 'en-GB';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    showToast('Unable to play audio.');
+  }
+}
+
+function renderAZ() {
+  const strip = document.getElementById('azStrip');
+  const letters = ['All', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+  strip.innerHTML = letters.map(l =>
+    `<button type="button" class="az-btn ${state.letter === l ? 'active' : ''}" data-letter="${l}">${l}</button>`
+  ).join('');
+}
+
+function renderList(resetFilter = true) {
+  if (resetFilter) computeFiltered();
+  const listEl = document.getElementById('dictList');
+  const total = state.filtered.length;
+  document.getElementById('resultCount').textContent = `${total.toLocaleString()} ${total === 1 ? 'word' : 'words'}`;
+
+  if (total === 0) {
+    listEl.innerHTML = `<div class="empty-state">
+      <p style="font-weight:600; margin-bottom:6px;">No matching words found.</p>
+      <p style="font-size:0.88rem;">Try clearing your filters or click <strong>Add / Import</strong> to add this term offline.</p>
+    </div>`;
+    document.getElementById('loadMoreWrap').style.display = 'none';
+    return;
+  }
+
+  const slice = state.filtered.slice(0, state.shownCount);
+  listEl.innerHTML = slice.map(item => {
+    const key = item.w.toLowerCase();
+    const isFav = state.favs.has(key);
+    return `<article class="entry-card">
+      <div class="entry-head">
+        <div class="word-title-wrap">
+          <h3 class="headword">${escapeHtml(item.w)}</h3>
+          ${item.i ? `<span class="ipa">${escapeHtml(item.i)}</span>` : ''}
+          <span class="pos-tag">${escapeHtml(item.p)}</span>
+        </div>
+        <div class="entry-actions">
+          <span class="cat-badge ${catClass(item.c)}">${escapeHtml(item.c)}</span>
+          <button type="button" class="mini-btn speak-btn" data-word="${escapeHtml(item.w)}" title="Pronounce word" aria-label="Pronounce ${escapeHtml(item.w)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          <button type="button" class="mini-btn fav-btn ${isFav ? 'fav-active' : ''}" data-key="${escapeHtml(key)}" title="Bookmark word" aria-label="Bookmark ${escapeHtml(item.w)}">
+            ${isFav ? '★' : '☆'}
+          </button>
+        </div>
+      </div>
+      <p class="entry-def">${escapeHtml(item.d)}</p>
+      ${(item.o || item.e) ? `<div class="entry-meta">
+        ${item.o ? `<div><strong>Origin:</strong> ${escapeHtml(item.o)}</div>` : ''}
+        ${item.e ? `<div><strong>Example:</strong> <em>${escapeHtml(item.e)}</em></div>` : ''}
+      </div>` : ''}
+    </article>`;
+  }).join('');
+
+  const remaining = total - slice.length;
+  const loadWrap = document.getElementById('loadMoreWrap');
+  if (remaining > 0) {
+    loadWrap.style.display = 'flex';
+    document.getElementById('loadMoreBtn').textContent = `Load 50 More (${remaining.toLocaleString()} remaining)`;
+  } else {
+    loadWrap.style.display = 'none';
+  }
+}
+
+function startQuizQuestion() {
+  const pool = state.filtered.length >= 4 ? state.filtered : state.allIndex;
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const distractors = [];
+  while (distractors.length < 3 && state.allIndex.length >= 4) {
+    const cand = state.allIndex[Math.floor(Math.random() * state.allIndex.length)];
+    if (cand.w !== target.w && !distractors.some(d => d.w === cand.w)) distractors.push(cand);
+  }
+  const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+  state.quizAnswered = false;
+
+  const body = document.getElementById('quizBody');
+  body.innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+      <span>Category: <strong>${escapeHtml(state.category)}</strong></span>
+      <span>Score: <strong>${state.quizScore} / ${state.quizTotal}</strong></span>
+    </div>
+    <p style="font-size:1rem; font-weight:600; margin-bottom:12px;">Which term matches this definition?</p>
+    <p style="background:var(--surface-2); padding:12px; border-radius:10px; margin-bottom:14px; font-size:0.94rem;">"${escapeHtml(target.d)}"</p>
+    <div id="quizOptions">
+      ${options.map(opt => `<button type="button" class="quiz-option" data-correct="${opt.w === target.w}">${escapeHtml(opt.w)} <span style="font-size:0.8rem; color:var(--muted);">(${escapeHtml(opt.c)})</span></button>`).join('')}
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-top:10px;">
+      <button type="button" class="icon-btn primary" id="nextQuizBtn">Next Question →</button>
+    </div>
+  `;
+
+  body.querySelectorAll('.quiz-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.quizTotal += 1;
+      if (btn.getAttribute('data-correct') === 'true') {
+        state.quizScore += 1;
+        btn.classList.add('correct');
+      } else {
+        btn.classList.add('wrong');
+        body.querySelectorAll('.quiz-option').forEach(b => {
+          if (b.getAttribute('data-correct') === 'true') b.classList.add('correct');
+        });
+      }
+    });
+  });
+
+  document.getElementById('nextQuizBtn').addEventListener('click', startQuizQuestion);
+}
+
+let searchTimer;
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  document.getElementById('clearSearchBtn').style.display = state.search ? 'block' : 'none';
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => renderList(true), 80);
+});
+
+document.getElementById('clearSearchBtn').addEventListener('click', () => {
+  state.search = '';
+  const inp = document.getElementById('searchInput');
+  inp.value = '';
+  document.getElementById('clearSearchBtn').style.display = 'none';
+  renderList(true);
+  inp.focus();
+});
+
+document.getElementById('loadMoreBtn').addEventListener('click', () => {
+  state.shownCount += PAGE_SIZE;
+  renderList(false);
+});
+
+document.getElementById('filterToggleBtn').addEventListener('click', () => {
+  const drawer = document.getElementById('filterDrawer');
+  const open = drawer.classList.toggle('open');
+  const btn = document.getElementById('filterToggleBtn');
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Filters ▴' : 'Filters ▾';
+});
+
+document.getElementById('categoryPills').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.id === 'favFilterBtn') {
+    state.favOnly = !state.favOnly;
+    btn.classList.toggle('active', state.favOnly);
+    renderList(true);
+    return;
+  }
+  const cat = btn.getAttribute('data-cat');
+  if (!cat) return;
+  state.category = cat;
+  document.querySelectorAll('#categoryPills [data-cat]').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-cat') === cat);
+  });
+  renderList(true);
+});
+
+document.getElementById('azStrip').addEventListener('click', e => {
+  const btn = e.target.closest('.az-btn');
+  if (!btn) return;
+  state.letter = btn.getAttribute('data-letter');
+  renderAZ();
+  renderList(true);
+});
+
+document.getElementById('dictList').addEventListener('click', e => {
+  const speakBtn = e.target.closest('.speak-btn');
+  if (speakBtn) {
+    speakWord(speakBtn.getAttribute('data-word'));
+    return;
+  }
+  const favBtn = e.target.closest('.fav-btn');
+  if (favBtn) {
+    const key = favBtn.getAttribute('data-key');
+    if (state.favs.has(key)) {
+      state.favs.delete(key);
+      showToast('Removed from favorites');
+    } else {
+      state.favs.add(key);
+      showToast('Saved to favorites');
+    }
+    saveFavs();
+    renderList(false);
+  }
+});
+
+document.getElementById('themeToggleBtn').addEventListener('click', () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem(STORAGE_THEME, 'light'); } catch (e) {}
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    try { localStorage.setItem(STORAGE_THEME, 'dark'); } catch (e) {}
+  }
+});
+
+document.getElementById('manageOpenBtn').addEventListener('click', () => {
+  document.getElementById('manageModal').classList.add('open');
+});
+document.getElementById('closeManageBtn').addEventListener('click', () => {
+  document.getElementById('manageModal').classList.remove('open');
+});
+
+document.getElementById('quizOpenBtn').addEventListener('click', () => {
+  document.getElementById('quizModal').classList.add('open');
+  startQuizQuestion();
+});
+document.getElementById('closeQuizBtn').addEventListener('click', () => {
+  document.getElementById('quizModal').classList.remove('open');
+});
+
+document.getElementById('addWordForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = document.getElementById('newWord').value.trim();
+  const d = document.getElementById('newDef').value.trim();
+  if (!w || !d) return;
+  const entry = {
+    w,
+    i: document.getElementById('newIpa').value.trim(),
+    p: document.getElementById('newPos').value,
+    c: document.getElementById('newCat').value,
+    d,
+    o: document.getElementById('newEtym').value.trim(),
+    e: document.getElementById('newEx').value.trim()
+  };
+  state.customEntries.push(entry);
+  saveCustom();
+  rebuildIndex();
+  e.target.reset();
+  document.getElementById('manageModal').classList.remove('open');
+  renderList(true);
+  showToast(`Added "${w}" offline`);
+});
+
+document.getElementById('exportJsonBtn').addEventListener('click', () => {
+  const data = JSON.stringify(state.allIndex);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'magesh_dictionary.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported dictionary JSON');
+});
+
+document.getElementById('importJsonInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed)) throw new Error('Invalid format');
+      let added = 0;
+      for (const item of parsed) {
+        if (item && item.w && (item.d || item.def)) {
+          state.customEntries.push(normEntry(item));
+          added++;
+        }
+      }
+      saveCustom();
+      rebuildIndex();
+      renderList(true);
+      document.getElementById('manageModal').classList.remove('open');
+      showToast(`Imported ${added.toLocaleString()} words offline`);
+    } catch (err) {
+      showToast('Invalid JSON file.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+loadStorage();
+rebuildIndex();
+renderAZ();
+renderList(true);
+
+async function loadFullOfflineLexicon() {
+  const badge = document.getElementById('statusBadge');
+  badge.textContent = 'LOADING 207K...';
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch('./dict_part1.json'),
+      fetch('./dict_part2.json')
+    ]);
+    if (!r1.ok || !r2.ok) throw new Error('Load failed');
+    const [d1, d2] = await Promise.all([r1.json(), r2.json()]);
+    for (const item of d1) BASE_ENTRIES.push(item);
+    for (const item of d2) BASE_ENTRIES.push(item);
+    rebuildIndex();
+    renderList(true);
+    badge.textContent = '207K OFFLINE';
+    showToast(`Loaded ${state.allIndex.length.toLocaleString()} words offline`);
+  } catch (e) {
+    badge.textContent = 'OFFLINE';
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+loadFullOfflineLexicon();
+
+</script>
+</body>
+</html>
