@@ -311,6 +311,16 @@
   }
   .toast.show { display: block; }
   .divider-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .app-footer {
+    max-width: 960px;
+    margin: 24px auto 18px;
+    padding: 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+  .app-footer strong { color: var(--text); }
   @media (max-width: 540px) {
     .headword { font-size: 1.2rem; }
     .icon-btn span.hide-sm { display: none; }
@@ -371,6 +381,10 @@
     <button type="button" class="icon-btn primary" id="loadMoreBtn">Load 50 More</button>
   </div>
 </main>
+
+<footer class="app-footer">
+  Application Creator: <strong>MAGESH.M M.SC., B.ED., M.PHIL., HDCA</strong>
+</footer>
 
 <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
   <div class="modal-box">
